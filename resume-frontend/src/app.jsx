@@ -51,7 +51,16 @@ export default function App() {
         )}
       </main>
 
-      <footer className="footer">Built with React • Frontend only</footer>
+     <footer className="footer" role="contentinfo" aria-label="site footer">
+  <div style={{display:'flex',justifyContent:'center',alignItems:'center',gap:12,flexWrap:'wrap'}}>
+    <span>© {new Date().getFullYear()} Resume Management System</span>
+    <span style={{color:'var(--muted)'}}>•</span>
+    <span>Built with React • Node.js • MySQL</span>
+    <span style={{color:'var(--muted)'}}>•</span>
+    <a href="your-email@example.com" style={{color:'inherit',textDecoration:'underline'}}>Contact</a>
+  </div>
+</footer>
+
     </div>
   );
 }

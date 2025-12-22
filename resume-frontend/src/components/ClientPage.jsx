@@ -2,34 +2,63 @@ import React from "react";
 
 export default function ClientPage() {
   const [form, setForm] = React.useState({
-    Name: "",
+    name: "",
     email: "",
     phone: "",
     college: "",
+    passedYear: "",
     skill: "",
     additionalSkill: "",
     domain: "",
+    experience: "",
+    rolePrediction: ""
   });
 
   const [resume, setResume] = React.useState(null);
+  const [status, setStatus] = React.useState("");
 
   function handleChange(e) {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    setForm(prev => ({ ...prev, [name]: value }));
   }
 
   async function handleSubmit(e) {
     e.preventDefault();
+    setStatus("Submitting...");
 
     const data = new FormData();
-    Object.keys(form).forEach((key) => data.append(key, form[key]));
-    data.append("resume", resume);
+    Object.entries(form).forEach(([key, val]) => data.append(key, val ?? ""));
+    if (resume) data.append("resume", resume);
 
-    await fetch("http://localhost:5000/api/applications", {
-      method: "POST",
-      body: data,
-    });
-
-    alert("Form submitted!");
+    try {
+      const res = await fetch("http://localhost:5000/api/applications", {
+        method: "POST",
+        body: data
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        setStatus("Error: " + txt);
+      } else {
+        setStatus("Submitted successfully!");
+        // reset form
+        setForm({
+          name: "",
+          email: "",
+          phone: "",
+          college: "",
+          passedYear: "",
+          skill: "",
+          additionalSkill: "",
+          domain: "",
+          experience: "",
+          rolePrediction: ""
+        });
+        setResume(null);
+      }
+    } catch (err) {
+      console.error(err);
+      setStatus("Network error — could not reach backend.");
+    }
   }
 
   return (
@@ -39,17 +68,17 @@ export default function ClientPage() {
       <form onSubmit={handleSubmit} className="form">
         <label>
           Name
-          <input name="name" value={form.name} onChange={handleChange} />
+          <input name="name" value={form.name} onChange={handleChange} required />
         </label>
 
         <label>
           Email
-          <input name="email" value={form.email} onChange={handleChange} />
+          <input name="email" type="email" value={form.email} onChange={handleChange} required />
         </label>
 
         <label>
           Phone
-          <input name="phone" value={form.phone} onChange={handleChange} />
+          <input name="phone" value={form.phone} onChange={handleChange} required />
         </label>
 
         <label>
@@ -58,27 +87,54 @@ export default function ClientPage() {
         </label>
 
         <label>
-          passed year
-          <input name="passed year" value={form.skill} onChange={handleChange} />
+          Passed Year
+          <input
+            name="passedYear"
+            type="number"
+            min="1900"
+            max="2100"
+            value={form.passedYear}
+            onChange={handleChange}
+            placeholder="e.g. 2024"
+          />
         </label>
 
         <label>
-          Skill
-          <input name="skill" value={form.skill} onChange={handleChange} />
+          Primary Skill
+          <input name="skill" value={form.skill} onChange={handleChange} placeholder="e.g. React" />
+        </label>
+
+        <label>
+          Additional Skill
+          <input name="additionalSkill" value={form.additionalSkill} onChange={handleChange} placeholder="e.g. Node, SQL" />
         </label>
 
         <label>
           Domain
-          <input name="domain" value={form.domain} onChange={handleChange} />
+          <input name="domain" value={form.domain} onChange={handleChange} placeholder="e.g. Web, ML" />
         </label>
 
         <label>
-          Upload Resume
-          <input type="file" onChange={(e) => setResume(e.target.files[0])} />
+          Experience (years)
+          <input name="experience" value={form.experience} onChange={handleChange} placeholder="e.g. 0,1,2" />
         </label>
 
-        <button type="submit">Submit</button>
+        <label>
+          Predicted Role (optional)
+          <input name="rolePrediction" value={form.rolePrediction} onChange={handleChange} placeholder="e.g. Frontend" />
+        </label>
+        
+        <label>
+          Upload Resume (PDF/DOC)
+          <input type="file" accept=".pdf,.doc,.docx" onChange={(e) => setResume(e.target.files[0])} />
+        </label>
+
+        <div className="form-actions">
+          <button type="submit">Submit</button>
+        </div>
       </form>
+
+      <p className="status">{status}</p>
     </div>
   );
 }

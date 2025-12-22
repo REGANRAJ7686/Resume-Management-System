@@ -1,27 +1,178 @@
-:root{ --bg:#f5f7fb; --card:#ffffff; --accent:#2b6cb0; --muted:#6b7280 }
-body{ margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; background:var(--bg); color:#123; }
-.app{ min-height:100vh; display:flex; flex-direction:column; }
-.header{ padding:12px 20px; display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#fff,#f7fbff); box-shadow: 0 1px 4px rgba(0,0,0,0.06) }
-.header h1{ margin:0; font-size:18px }
-.header nav button{ margin-left:8px; padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0; background:transparent; cursor:pointer }
-.header nav button.active{ background:var(--accent); color:white }
-.main{ padding:20px; flex:1 }
-.footer{ padding:12px 20px; font-size:13px; color:var(--muted); background:#fff }
-.card{ background:var(--card); padding:18px; border-radius:10px; box-shadow:0 6px 18px rgba(15,23,42,0.06); max-width:1100px; margin:12px auto }
-.form label{ display:block; margin-bottom:8px }
-.form input[type='text'], .form input[type='email'], .form input[type='file'] , .form input[type='number']{ width:100%; padding:8px; margin-top:6px; border-radius:6px; border:1px solid #e2e8f0 }
-.form-actions{ margin-top:12px }
-.form button{ padding:10px 16px; border-radius:8px; border:none; background:var(--accent); color:white; cursor:pointer }
-.status{ margin-top:10px }
-.dashboard-row{ display:flex; gap:12px; align-items:flex-start }
-.dashboard-card{ flex:1; padding:12px; background:#fbfeff; border-radius:8px }
-.pie{ display:flex; gap:12px; align-items:center }
-.pie canvas{ border-radius:50% }
-.pie-legend{ list-style:none; padding:0; margin:0 }
-.table-wrapper{ overflow:auto; }
-.apps-table{ width:100%; border-collapse:collapse }
-.apps-table th, .apps-table td{ padding:8px 10px; border-bottom:1px solid #eef2f7; text-align:left }
-.error{ color:#b00020 }
+:root{
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --muted: #6b7280;
+  --text: #0f172a;
+  --accent: #2563eb;
+  --radius: 12px;
+  --shadow: 0 8px 28px rgba(16,24,40,0.06);
+  --max-width: 1100px;
+}
 
+/* page base */
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background: var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
 
-@media (max-width:900px){ .dashboard-row{ flex-direction:column } }
+/* container */
+.app, .main {
+  max-width: var(--max-width);
+  margin: 28px auto;
+  padding: 0 20px;
+}
+
+/* header */
+.header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 14px 0;
+}
+
+/* primary card */
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 30px;
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+
+/* form layout: two-column on wide screens, single on small */
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 36px;
+  align-items: start;
+}
+
+/* Each field wrapper */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* make some fields span full width (use class "full") */
+.field.full {
+  grid-column: 1 / -1;
+}
+
+/* label style */
+.field label {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* input common */
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="number"],
+.field input[type="password"],
+.field select,
+.field textarea {
+  width:100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e6eef8;
+  background: #fbfdff;
+  font-size: 15px;
+  color: var(--text);
+  outline: none;
+}
+
+/* file input & submit area full width */
+input[type="file"] { padding:8px 10px; }
+.form .form-actions { display:flex; gap:12px; align-items:center; }
+.form .form-actions button { padding:10px 16px; border-radius:10px; }
+
+/* nicer placeholder */
+input::placeholder { color: #98a0b0; }
+
+/* focus accessibility */
+input:focus, select:focus, textarea:focus, button:focus {
+  box-shadow: 0 0 0 4px rgba(37,99,235,0.12);
+  border-color: var(--accent);
+}
+
+/* table (admin) */
+.apps-table { width:100%; border-collapse: collapse; font-size: 15px; margin-top:10px; }
+.apps-table th, .apps-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid rgba(12,20,40,0.06);
+}
+.apps-table thead th { color:var(--muted); font-weight:700; }
+
+/* subtle responsive card */
+@media (max-width: 880px) {
+  .form { grid-template-columns: 1fr; gap:14px 12px; }
+  .card { padding: 20px; }
+}
+
+/* hide footer if you want to remove via CSS (optional) */
+.footer { display: none !important; }
+
+/* small aesthetic tweaks */
+h2 { margin-top:0; margin-bottom:14px; font-size:24px; }
+
+/* Summary card fixed top-right */
+.summary-card {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: 260px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(12,20,55,0.08);
+  z-index: 1200;
+  color: #111827;
+  transition: transform .18s ease, opacity .18s ease;
+}
+
+.summary-card .summary-title {
+  margin: 0 0 8px 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.summary-card .summary-count {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #0b2240;
+}
+
+.summary-card .summary-line {
+  font-size: 14px;
+  color: #374151;
+  margin-bottom: 4px;
+}
+
+.summary-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 40px rgba(12,20,55,0.12);
+}
+
+@media (max-width: 900px) {
+  .summary-card {
+    position: fixed;
+    top: auto;
+    right: 0;
+    left: 0;
+    bottom: 12px;
+    margin: 0 12px;
+    width: auto;
+    max-width: 520px;
+    padding: 14px;
+  }
+}
+
